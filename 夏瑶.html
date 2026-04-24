@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎀 粉色HSK6生词卡片小练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Neue', 'PingFang SC', system-ui, sans-serif;
+            background: linear-gradient(145deg, #ffe4f0 0%, #ffd9e8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* 粉色可爱背景装饰 */
+        body::before {
+            content: "🌸🎀✨💖🍰🐇🎈";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 70px;
+            opacity: 0.1;
+            pointer-events: none;
+            white-space: pre;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "🧸💕🎀✨🍬🌸🎈";
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 70px;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            max-width: 750px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 老师和学生可爱头像区 (无文字) */
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: rgba(255, 230, 240, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 100px;
+            padding: 10px 25px;
+        }
+
+        .teacher-card, .student-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 80px;
+            padding: 8px 25px;
+            box-shadow: 0 6px 14px rgba(255, 105, 180, 0.15);
+            border: 1px solid #ffb7c5;
+        }
+
+        .avatar {
+            font-size: 2.5rem;
+            filter: drop-shadow(2px 4px 6px rgba(255, 105, 180, 0.2));
+        }
+
+        /* 主标题 */
+        .main-title {
+            text-align: center;
+            margin: 10px 0 20px;
+        }
+
+        .main-title h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #f5a3c7, #ff7b9c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+            padding: 0 12px;
+        }
+
+        /* 模式切换 */
+        .mode-tabs {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .mode-tab {
+            background: #fff0f5;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #e87da0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mode-tab.active {
+            background: #ff85b3;
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 105, 150, 0.4);
+        }
+
+        /* 卡片 */
+        .card {
+            background: #fffafc;
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(255, 120, 160, 0.15);
+            overflow: hidden;
+            border: 1px solid #ffcdde;
+        }
+
+        .card-content {
+            padding: 28px 24px;
+        }
+
+        .pos-tag {
+            display: inline-block;
+            background: #ffe0ec;
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: #c95a83;
+            font-weight: 600;
+        }
+
+        .word-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 12px 0 5px;
+        }
+
+        .word-main {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #a5426e;
+        }
+
+        .speaker-btn {
+            background: #ffa5c2;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            font-size: 1.6rem;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 2px 6px rgba(255, 105, 150, 0.3);
+        }
+
+        .pinyin {
+            font-size: 1rem;
+            color: #bc7a9a;
+            border-left: 4px solid #ffb0c3;
+            padding-left: 14px;
+            margin: 12px 0;
+        }
+
+        .simple-meaning {
+            background: #fef0f5;
+            padding: 12px 18px;
+            border-radius: 32px;
+            margin: 14px 0;
+            color: #bd6d8e;
+            border-left: 5px solid #ffb7cd;
+        }
+
+        .thai-translation {
+            background: #f7e6f0;
+            padding: 12px 18px;
+            border-radius: 32px;
+            margin: 12px 0;
+            color: #aa6f8c;
+        }
+
+        .dimension-title {
+            font-size: 0.75rem;
+            color: #ff85b3;
+            font-weight: 700;
+            margin: 18px 0 8px;
+        }
+
+        .example-box, .colloc-box, .mistake-box {
+            padding: 12px 18px;
+            border-radius: 28px;
+            font-size: 0.95rem;
+        }
+
+        .example-box { background: #fff5eb; border-left: 5px solid #ffb7b0; }
+        .colloc-box { background: #f3edf8; }
+        .mistake-box { background: #ffe6ec; color: #c26482; }
+
+        .progress-bar {
+            background: #ffe0e8;
+            height: 8px;
+            margin: 15px 20px;
+            border-radius: 20px;
+        }
+
+        .progress-fill {
+            background: #ff85b3;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px 10px;
+            font-size: 0.8rem;
+            color: #d37aa2;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 8px 20px 22px;
+        }
+
+        button {
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: #ff85b3; color: white; }
+        .btn-secondary { background: #ffe6f0; color: #d46b96; }
+        .btn-outline { background: transparent; border: 2px solid #ffb7cd; color: #e27ea2; }
+
+        /* 练习区 */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .quiz-type-badge {
+            background: #ffa5c2;
+            color: white;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+        }
+        .quiz-question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #8f4a6b;
+            margin: 18px 0;
+            line-height: 1.4;
+        }
+        .quiz-sentence {
+            background: #fff2f7;
+            padding: 16px;
+            border-radius: 32px;
+            margin: 12px 0;
+            border: 1px solid #ffcfdf;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 18px 0;
+        }
+        .quiz-option {
+            background: #fff9fc;
+            padding: 10px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid #ffd0df;
+        }
+        .quiz-option.correct-highlight { background: #c8e6d9; border: 2px solid #68b984; color: #367a2d; }
+        .quiz-option.wrong-highlight { background: #ffe0db; text-decoration: line-through; color: #bc5a4c; }
+        .feedback {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 40px;
+            text-align: center;
+        }
+        .feedback.correct { background: #d9f0e3; color: #588b6e; }
+        .feedback.wrong { background: #ffe0db; color: #bc5a4c; }
+        .score { background: #ffecf2; padding: 4px 18px; border-radius: 40px; display: inline-block; color: #e87d9f; }
+
+        /* 奖牌 */
+        .medal-container {
+            text-align: center;
+            padding: 25px;
+            animation: fadePop 0.5s ease;
+        }
+        @keyframes fadePop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .medal-icon { font-size: 4.5rem; animation: bounceSoft 0.6s; }
+        @keyframes bounceSoft {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .medal-gold { color: #f5b042; }
+        .medal-silver { color: #b0b0b0; }
+        .medal-bronze { color: #cd7f32; }
+        .medal-title { font-size: 1.8rem; font-weight: 800; margin: 12px 0; }
+        .btn-celebrate { background: #ff85b3; color: white; padding: 10px 28px; }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #e2a1bc;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- 老师和学生可爱头像区 (无文字) -->
+    <div class="hero-section">
+        <div class="teacher-card"><div class="avatar">👩‍🏫🧸</div></div>
+        <div class="student-card"><div class="avatar">👧🧒🎀</div></div>
+    </div>
+
+    <!-- 主标题 -->
+    <div class="main-title">
+        <h1>🎀 HSK6 生词卡片小练习 🎀</h1>
+    </div>
+
+    <!-- 模式切换 -->
+    <div class="mode-tabs">
+        <button class="mode-tab active" id="studyTabBtn">📖 学习生词 (20个)</button>
+        <button class="mode-tab" id="quizTabBtn">✍️ 练习测试 · 夺奖牌</button>
+    </div>
+
+    <!-- 学习面板 -->
+    <div id="studyPanel">
+        <div class="card">
+            <div class="card-content" id="studyCardContent"></div>
+            <div class="progress-bar"><div class="progress-fill" id="studyProgressFill"></div></div>
+            <div class="counter">
+                <span>📇 <span id="studyCurrent">1</span> / <span id="studyTotal">20</span></span>
+                <span>🎯 点击卡片 → 例句/搭配/易错 | 🔊 听发音 | 🇹🇭 泰语</span>
+            </div>
+            <div class="button-group">
+                <button class="btn-secondary" id="studyPrevBtn">◀ 上一个</button>
+                <button class="btn-primary" id="studyKnowBtn">✅ 认识</button>
+                <button class="btn-secondary" id="studyNextBtn">下一个 ▶</button>
+            </div>
+            <div class="button-group">
+                <button class="btn-outline" id="studyShuffleBtn">🎲 随机抽词</button>
+                <button class="btn-outline" id="studyResetProgressBtn">🔄 重置进度</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 练习面板 -->
+    <div id="quizPanel" style="display: none;">
+        <div class="card">
+            <div class="card-content" id="quizCardContent"></div>
+        </div>
+    </div>
+    <footer>💖 粉色学习小窝 | 点击卡片可看例句/搭配/易错 | 练习完有可爱奖牌 💖</footer>
+</div>
+
+<script>
+    // ==================== 20个HSK6级生词 ====================
+    const vocab = [
+        { word: "毕竟", pinyin: "bìjìng", meaning: "表示最后的结果，强调事实就是这样。用来解释原因。", thai: "อย่างไรก็ตาม, ในที่สุด", pos: "副词", example: "别怪他，他毕竟还小。", collocation: "毕竟 + 是/还/年轻", mistake: "❌ 与'究竟'混淆：'毕竟'表原因让步；'究竟'表追问。" },
+        { word: "偏偏", pinyin: "piānpiān", meaning: "表示事实跟自己想的不一样，心里有点不高兴。", thai: "ดัน, กลับกลายเป็นว่า", pos: "副词", example: "你怎么偏偏喜欢她？", collocation: "偏偏 + 要/会/就", mistake: "⚠️ 表示'巧合+不满'，不是中性'正好'。" },
+        { word: "索性", pinyin: "suǒxìng", meaning: "既然已经这样了，就干脆做到底，不管了。", thai: "จัดไป, ไม่เสียดาย", pos: "副词", example: "衣服湿了，我索性合上伞散步。", collocation: "索性 + 就/干脆/直接", mistake: "✅ 表'干脆彻底改变做法'，常带决断语气。" },
+        { word: "固然", pinyin: "gùrán", meaning: "先承认这是对的，但是后面还有别的意见。", thai: "ถึงแม้...ก็จริง", pos: "连词", example: "聪明固然重要，但努力更重要。", collocation: "固然 + 但是/可是", mistake: "⚠️ 先承认事实，再转折；'虽然'不带承认优点。" },
+        { word: "况且", pinyin: "kuàngqiě", meaning: "在已经说了一个理由后，再加一个更重要的理由。", thai: "อีกทั้ง, ยิ่งไปกว่านั้น", pos: "连词", example: "北京这么大，况且你又是第一次来。", collocation: "况且 + 还/又/也", mistake: "📌 追加理由，程度更深；'何况'用于反问。" },
+        { word: "何况", pinyin: "hékuàng", meaning: "用反问的方式说，一个简单的例子都不行，更难的事就更不行了。", thai: "ยิ่งกว่าอีก, ไม่ต้องพูดถึง", pos: "连词", example: "连他都不会，何况我呢？", collocation: "何况 + 更/也", mistake: "🔁 反问或举更极端例子。" },
+        { word: "鉴于", pinyin: "jiànyú", meaning: "因为看到某种情况，所以做出决定。多用于正式场合。", thai: "เนื่องจาก, ด้วยความที่", pos: "介词", example: "鉴于他的表现良好，学校决定允许他回来。", collocation: "鉴于 + 名词/事实", mistake: "📄 正式书面，表依据原因。" },
+        { word: "无非", pinyin: "wúfēi", meaning: "不复杂，说来说去就是这些，只是这样而已。", thai: "ก็แค่, เพียงแต่", pos: "副词", example: "他这么做，无非是为了早点儿回家。", collocation: "无非 + 是/就是", mistake: "🎯 表'仅仅是，不外乎'。" },
+        { word: "好歹", pinyin: "hǎodǎi", meaning: "不管怎么样，至少还有一点好的地方。", thai: "อย่างน้อย, ยังไงก็ตาม", pos: "副词", example: "好歹他也是个经理，给他留点面子。", collocation: "好歹 + 也/总算", mistake: "💡 表'无论如何，总算'。" },
+        { word: "以至于", pinyin: "yǐzhìyú", meaning: "前面的情况太严重了，结果变成了后面的样子。", thai: "จนกระทั่ง, จนถึงขนาด", pos: "连词", example: "事情发展得太快，以至于大家都难以反应。", collocation: "以至于 + 结果分句", mistake: "📈 表程度深导致结果。" },
+        { word: "别说", pinyin: "biéshuō", meaning: "简单的例子都做不到，更难的事情就更做不到。", thai: "ไม่ต้องพูดถึง", pos: "连词", example: "别说大学生，连小学生都比他写得好。", collocation: "别说 A，连 B 也/都", mistake: "📣 让步递进，强调B程度更甚。" },
+        { word: "宁可", pinyin: "nìngkě", meaning: "两件事都不太喜欢，但还是选择其中一个。", thai: "ยอม...ดีกว่า", pos: "副词", example: "他宁可饿着，也不吃垃圾食品。", collocation: "宁可 A，也不 B", mistake: "⚖️ 表取舍，主观选择。" },
+        { word: "与其", pinyin: "yǔqí", meaning: "比较两件事，觉得后面这件事更好。", thai: "แทนที่จะ", pos: "连词", example: "与其去爬山，还不如在家看电视。", collocation: "与其 A，不如 B", mistake: "🤔 比较后选择B。" },
+        { word: "由此可见", pinyin: "yóucǐkějiàn", meaning: "从前面的情况可以知道后面的结论。", thai: "จึงเห็นได้ว่า", pos: "成语", example: "很多孩子学书法，由此可见书法很重要。", collocation: "由此可见 + 结论句", mistake: "📖 篇章衔接，表推理结论。" },
+        { word: "总而言之", pinyin: "zǒng'éryánzhī", meaning: "把前面说的所有话总结成一句话。", thai: "สรุปก็คือ", pos: "成语", example: "总而言之，最重要的应该是过程。", collocation: "总而言之 + 总结", mistake: "📌 总结上文。" },
+        { word: "话又说回来", pinyin: "huà yòu shuō huílai", meaning: "虽然刚才那么说了，但也要承认另一方面的情况。", thai: "แต่เมื่อพูดถึง...ก็ต้องยอมรับ", pos: "口语习用语", example: "话又说回来，不能因为生病就失去希望。", collocation: "话又说回来 + 转折观点", mistake: "🔄 先让步再拉回主要观点。" },
+        { word: "看在X的面子上", pinyin: "kàn zài X de miànzi shàng", meaning: "因为尊重某个人，所以答应做某事。", thai: "เห็นแก่หน้า X", pos: "固定格式", example: "我是看在她的面子上才答应的。", collocation: "看在 + 人/情分 + 的面子上", mistake: "🙏 表示顾及情面而妥协。" },
+        { word: "不妨", pinyin: "bùfáng", meaning: "可以试试看，不会有坏处。", thai: "ไม่เสียหายที่จะ, ลอง", pos: "副词", example: "这个药效果不错，你不妨试一试。", collocation: "不妨 + 试试/考虑", mistake: "👍 委婉建议，'可以试试'。" },
+        { word: "莫过于", pinyin: "mòguòyú", meaning: "没有比这个更……的了，这是最好的。", thai: "ไม่มีอะไร...ไปกว่า", pos: "固定短语", example: "最大的幸福莫过于健康。", collocation: "莫过于 + 名词短语", mistake: "🏆 没有比……更……的。" },
+        { word: "何尝", pinyin: "hécháng", meaning: "用反问的语气说'其实我也想过/做过'。", thai: "เมื่อไหร่กันที่...ไม่", pos: "副词", example: "我何尝不想去呢？只是没时间。", collocation: "何尝 + 不想/不是", mistake: "❓ 反问形式，表'其实并非没有'。" }
+    ];
+
+    const totalWords = vocab.length;
+    let studyIndex = 0, studyDim = 0;
+    let knownSet = new Set();
+    let currentQuizIndex = 0, quizScore = 0, quizAnswered = false, userSelectedOption = null;
+    let quizQuestions = [], quizCompleted = false;
+
+    // DOM 元素
+    const studyPanel = document.getElementById('studyPanel');
+    const quizPanel = document.getElementById('quizPanel');
+    const studyTab = document.getElementById('studyTabBtn');
+    const quizTab = document.getElementById('quizTabBtn');
+    const studyCardContent = document.getElementById('studyCardContent');
+    const studyPrevBtn = document.getElementById('studyPrevBtn');
+    const studyNextBtn = document.getElementById('studyNextBtn');
+    const studyKnowBtn = document.getElementById('studyKnowBtn');
+    const studyShuffleBtn = document.getElementById('studyShuffleBtn');
+    const studyResetProgressBtn = document.getElementById('studyResetProgressBtn');
+    const studyCurrentSpan = document.getElementById('studyCurrent');
+    const studyTotalSpan = document.getElementById('studyTotal');
+    const studyProgressFill = document.getElementById('studyProgressFill');
+    const quizCardContent = document.getElementById('quizCardContent');
+    studyTotalSpan.innerText = totalWords;
+
+    // 发音
+    function speakWord(word) {
+        if (!window.speechSynthesis) { alert("浏览器不支持语音朗读，请使用Chrome/Edge"); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(word);
+        u.lang = 'zh-CN';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+    }
+
+    // 学习渲染
+    function renderStudyCard() {
+        const item = vocab[studyIndex];
+        let html = '';
+        if (studyDim === 0) {
+            html = `
+                <div class="pos-tag">${item.pos}</div>
+                <div class="word-header">
+                    <div class="word-main">${item.word}</div>
+                    <button class="speaker-btn" id="speakStudyBtn">🔊</button>
+                </div>
+                <div class="pinyin">${item.pinyin}</div>
+                <div class="simple-meaning">📖 ${item.meaning}</div>
+                <div class="thai-translation">🇹🇭 ${item.thai}</div>
+                <div style="margin-top: 16px; color:#dd87aa;">✨ 点击卡片 → 例句 / 搭配 / 易错</div>
+            `;
+        } else if (studyDim === 1) {
+            html = `<div class="dimension-title">📖 标准例句</div><div class="example-box">${item.example}</div><div style="margin-top: 16px;">← 继续点击</div>`;
+        } else if (studyDim === 2) {
+            html = `<div class="dimension-title">🔗 高频搭配</div><div class="colloc-box">${item.collocation}</div>`;
+        } else {
+            html = `<div class="dimension-title">⚠️ 易错警示</div><div class="mistake-box">${item.mistake}</div>`;
+        }
+        studyCardContent.innerHTML = html;
+        studyCurrentSpan.innerText = studyIndex + 1;
+        studyProgressFill.style.width = (knownSet.size / totalWords) * 100 + '%';
+        const speakBtn = document.getElementById('speakStudyBtn');
+        if (speakBtn) speakBtn.onclick = (e) => { e.stopPropagation(); speakWord(item.word); };
+    }
+
+    function flipStudyCard() { studyDim = (studyDim + 1) % 4; renderStudyCard(); }
+    function nextStudyWord() { studyIndex = (studyIndex + 1) % totalWords; studyDim = 0; renderStudyCard(); }
+    function prevStudyWord() { studyIndex = (studyIndex - 1 + totalWords) % totalWords; studyDim = 0; renderStudyCard(); }
+    function markKnown() { knownSet.add(studyIndex); localStorage.setItem('hsk6_pink', JSON.stringify([...knownSet])); nextStudyWord(); }
+    function shuffleStudy() { studyIndex = Math.floor(Math.random() * totalWords); studyDim = 0; renderStudyCard(); }
+    function resetProgress() { knownSet.clear(); localStorage.setItem('hsk6_pink', JSON.stringify([])); renderStudyCard(); alert('🍬 学习进度已重置'); }
+    function loadKnown() { const s = localStorage.getItem('hsk6_pink'); if (s) knownSet = new Set(JSON.parse(s)); renderStudyCard(); }
+
+    // 生成练习
+    function generateQuiz() {
+        let qs = [];
+        const shuffled = [...vocab];
+        for (let i = shuffled.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        for (let i=0; i<10; i++) {
+            const item = shuffled[i];
+            const others = vocab.filter(w=>w.word !== item.word).map(w=>w.word);
+            const dist = others.sort(()=>0.5-Math.random()).slice(0,3);
+            let opts = [item.word, ...dist];
+            for (let k=opts.length-1; k>0; k--) { const r=Math.floor(Math.random()*(k+1)); [opts[k], opts[r]] = [opts[r], opts[k]]; }
+            qs.push({ type:'guess', text:item.meaning, options:opts, correct:item.word });
+        }
+        const fillList = [...vocab];
+        for (let i=fillList.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [fillList[i], fillList[j]] = [fillList[j], fillList[i]]; }
+        for (let i=0; i<10; i++) {
+            const item = fillList[i];
+            const sentence = item.example.replace(new RegExp(item.word,'g'), '______');
+            const others = vocab.filter(w=>w.word !== item.word).map(w=>w.word);
+            const dist = others.sort(()=>0.5-Math.random()).slice(0,3);
+            let opts = [item.word, ...dist];
+            for (let k=opts.length-1; k>0; k--) { const r=Math.floor(Math.random()*(k+1)); [opts[k], opts[r]] = [opts[r], opts[k]]; }
+            qs.push({ type:'fill', sentence, options:opts, correct:item.word });
+        }
+        for (let i=qs.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [qs[i], qs[j]] = [qs[j], qs[i]]; }
+        return qs;
+    }
+
+    function showMedal() {
+        const total = quizQuestions.length;
+        const percent = (quizScore/total)*100;
+        let medal='', medalClass='', title='', msg='';
+        if (percent>=90) { medal='🏅🎀✨'; medalClass='medal-gold'; title='粉金金牌 🥇'; msg='太厉害啦！HSK6级小天才！'; }
+        else if (percent>=70) { medal='🥈🌸'; medalClass='medal-silver'; title='银牌 🥈'; msg='好棒！再复习错题下次就是金牌~'; }
+        else if (percent>=50) { medal='🥉🍰'; medalClass='medal-bronze'; title='铜牌 🥉'; msg='不错哟！再巩固一下生词！'; }
+        else { medal='🧸💪'; medalClass='medal-encourage'; title='再接再厉 🎀'; msg='回到学习区多看几遍，下次一定能拿牌！'; }
+        quizCardContent.innerHTML = `
+            <div class="medal-container">
+                <div class="medal-icon ${medalClass}">${medal}</div>
+                <div class="medal-title ${medalClass}">${title}</div>
+                <div class="medal-stats" style="background:#fceaeff; padding:12px; border-radius:36px; margin:15px 0;">🎯 得分: ${quizScore} / ${total} (${Math.round(percent)}分)</div>
+                <div class="medal-message" style="margin:10px 0;">${msg}</div>
+                <div class="button-group"><button class="btn-celebrate" id="medalRestartBtn">🔄 重新练习</button><button class="btn-outline" id="medalStudyBtn">📖 返回学习</button></div>
+            </div>
+        `;
+        document.getElementById('medalRestartBtn')?.addEventListener('click',()=>restartQuiz());
+        document.getElementById('medalStudyBtn')?.addEventListener('click',()=>switchToStudy());
+    }
+
+    function renderQuiz() {
+        if (quizQuestions.length === 0) { quizQuestions = generateQuiz(); currentQuizIndex=0; quizScore=0; quizAnswered=false; userSelectedOption=null; quizCompleted=false; }
+        if (currentQuizIndex >= quizQuestions.length && !quizCompleted) { quizCompleted=true; showMedal(); return; }
+        if (currentQuizIndex >= quizQuestions.length) return;
+        const q = quizQuestions[currentQuizIndex];
+        const typeLabel = q.type==='guess' ? '📝 猜词题' : '✏️ 选词填空';
+        let qHtml = q.type==='guess' ? `<div class="quiz-question">💗 以下释义最匹配哪个词语？<br>「${q.text}」</div>` : `<div class="quiz-sentence">${q.sentence}</div><div class="quiz-question">✨ 选择合适的词填入 ______ ：</div>`;
+        let optsHtml = '';
+        q.options.forEach(opt=>{
+            let extra='';
+            if (quizAnswered && userSelectedOption===opt && opt!==q.correct) extra='wrong-highlight';
+            if (quizAnswered && opt===q.correct) extra='correct-highlight';
+            optsHtml += `<div class="quiz-option ${extra}" data-opt="${opt}">${opt}</div>`;
+        });
+        let fbHtml = '';
+        if (quizAnswered) {
+            const ok = (userSelectedOption===q.correct);
+            fbHtml = `<div class="feedback ${ok?'correct':'wrong'}">${ok ? '✅ 正确！好厉害~' : '❌ 不对！正确答案是 “'+q.correct+'”。'}</div>`;
+        }
+        const total = quizQuestions.length;
+        const cur = currentQuizIndex+1;
+        const html = `
+            <div class="quiz-header"><span class="quiz-type-badge">${typeLabel}</span><span class="score">🎀 得分 ${quizScore} / ${cur-(quizAnswered?1:0)}</span></div>
+            ${qHtml}
+            <div class="quiz-options" id="quizOpts">${optsHtml}</div>
+            ${fbHtml}
+            <div class="button-group">
+                ${quizAnswered ? '<button class="btn-primary" id="nextQuizBtn">下一题 ➡</button>' : '<button class="btn-secondary" id="submitQuizBtn">📝 提交答案</button>'}
+                <button class="btn-outline" id="restartQuizBtn">🔄 重新练习</button>
+            </div>
+            <div style="text-align:center; margin-top:15px;">${cur} / ${total}</div>
+        `;
+        quizCardContent.innerHTML = html;
+        if (!quizAnswered) {
+            document.querySelectorAll('.quiz-option').forEach(el=>{
+                el.onclick = () => {
+                    if (quizAnswered) return;
+                    document.querySelectorAll('.quiz-option').forEach(o=>o.style.background='#fff9fc');
+                    el.style.background = '#ffe0b5';
+                    userSelectedOption = el.getAttribute('data-opt');
+                };
+            });
+            const sub = document.getElementById('submitQuizBtn');
+            if (sub) sub.onclick = () => { if (!userSelectedOption) alert('请先选择一个答案'); else { if (userSelectedOption===q.correct) quizScore++; quizAnswered=true; renderQuiz(); } };
+        } else {
+            const nxt = document.getElementById('nextQuizBtn');
+            if (nxt) nxt.onclick = () => { currentQuizIndex++; quizAnswered=false; userSelectedOption=null; renderQuiz(); };
+        }
+        const rst = document.getElementById('restartQuizBtn');
+        if (rst) rst.onclick = () => restartQuiz();
+    }
+
+    function restartQuiz() { quizQuestions = generateQuiz(); currentQuizIndex=0; quizScore=0; quizAnswered=false; userSelectedOption=null; quizCompleted=false; renderQuiz(); }
+
+    function switchToStudy() { studyPanel.style.display='block'; quizPanel.style.display='none'; studyTab.classList.add('active'); quizTab.classList.remove('active'); renderStudyCard(); }
+    function switchToQuiz() { studyPanel.style.display='none'; quizPanel.style.display='block'; quizTab.classList.add('active'); studyTab.classList.remove('active'); if (quizQuestions.length===0) { quizQuestions=generateQuiz(); currentQuizIndex=0; quizScore=0; quizAnswered=false; userSelectedOption=null; quizCompleted=false; } renderQuiz(); }
+
+    // 绑定事件
+    document.getElementById('studyCardContent').addEventListener('click', (e) => { if (!e.target.classList.contains('speaker-btn')) flipStudyCard(); });
+    studyPrevBtn.onclick = prevStudyWord;
+    studyNextBtn.onclick = nextStudyWord;
+    studyKnowBtn.onclick = markKnown;
+    studyShuffleBtn.onclick = shuffleStudy;
+    studyResetProgressBtn.onclick = resetProgress;
+    studyTab.onclick = switchToStudy;
+    quizTab.onclick = switchToQuiz;
+
+    loadKnown();
+</script>
+</body>
+</html>
